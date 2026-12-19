@@ -1,0 +1,17 @@
+Part,Type,Quantity,Unit price (USD),Line total (USD),Link,Vendor,Funding,Notes
+JLCPCB order,PCB,1,8.32,8.32,https://jlcpcb.com,JLCPCB,Grant,Panelized (2x 99.9mm halves)
+10ft power cable,Part,1,6.99,6.99,https://www.amazon.com/Huukein-Charging-Charger-Braided-Compatible/dp/B0CYLL1MJQ/ref=sr_1_4?crid=2EG6T6FIIW6TJ&dib=eyJ2IjoiMSJ9.QSa8i0MPzFXd3blZqFMwB9REJ70JcfBhL1rDLFk1s0Y8U4_WNiATKOvmX1nfTQpj4s86uqZ5aS3sjD2FdKui4WapS2iRk2lxK9LYOlaDGnCK2R7gYsLpdLiYghWDk2u66neTrb3biy5jgeI0fSuCxwNmvJbl_QvP8EWSATwKmAnWH9jwL2YhtHUZae20tJuki57AZ0E6mBvFlPn41l4gkHLtQT52IfIzzur1lwpKlrk.r3rC683i3xdowJAnh7Ry8n9mzlisA6FaFOJZ4b2-wGo&dib_tag=se&keywords=usb%2Bc%2Bcable%2Blong&qid=1797690067&sprefix=usb%2Bc%2Bcable%2Blong%2Caps%2C148&sr=8-4&th=1,Amazon,Grant,
+Amazon tax + shipping,Shipping,1,7.74,7.74,https://amazon.com,Amazon,Grant,
+LCSC,Part,1,25.40,25.40,https://lcsc.com,LCSC,Grant,Part of everything (includes shipping & fees)
+WS2812B-MINI-V6 (C52941386),Part,45,0.00,0.00,https://www.lcsc.com/product-detail/C52941386.html,LCSC,Grant,Part of LCSC order (SMD3535-4P RGB LED; 41 used + 4 spares)
+YLED0805W (C25170729),Part,50,0.00,0.00,https://www.lcsc.com/product-detail/C25170729.html,LCSC,Grant,Part of LCSC order (0805 White LED; status LED + spares)
+YLED0603W (C19273150),Part,100,0.00,0.00,https://www.lcsc.com/product-detail/C19273150.html,LCSC,Grant,Part of LCSC order (0603 White LED; 84 used + spares)
+ICS-43434 (C5656610),Part,1,0.00,0.00,https://www.lcsc.com/product-detail/C5656610.html,LCSC,Grant,Part of LCSC order (I2S MEMS Microphone LGA-6)
+AO3400A (C20917),Part,5,0.00,0.00,https://www.lcsc.com/product-detail/C20917.html,LCSC,Grant,Part of LCSC order (N-Channel MOSFET SOT-23)
+0805W8F3300T5E (C17630),Part,100,0.00,0.00,https://www.lcsc.com/product-detail/C17630.html,LCSC,Grant,Part of LCSC order (330 Ohm 0805 1% Resistor)
+ESP32-S3-WROOM-1-N8 (C2913198),Part,1,0.00,0.00,https://www.lcsc.com/product-detail/C2913198.html,LCSC,Grant,Part of LCSC order (Wi-Fi/BLE MCU Module)
+AMS1117-3.3 (C6186),Part,5,0.00,0.00,https://www.lcsc.com/product-detail/C6186.html,LCSC,Grant,Part of LCSC order (3.3V LDO Regulator SOT-223)
+TYPE-C-31-M-12 (C165948),Part,1,0.00,0.00,https://www.lcsc.com/product-detail/C165948.html,LCSC,Owned,Already owned from prior build (USB-C Receptacle)
+TS665CJ (C393938),Part,2,0.00,0.00,https://www.lcsc.com/product-detail/C393938.html,LCSC,Owned,Already owned from prior build (6x6mm Tactile Switch)
+Assorted 0603/1206 Resistors & Caps (5.1k / 4.7k / 10k / 100nF / 10uF),Part,1,0.00,0.00,https://lcsc.com,LCSC,Owned,Already owned from prior builds
+Total,,,,48.45,,,,
