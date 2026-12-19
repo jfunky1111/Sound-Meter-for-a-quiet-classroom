@@ -21,25 +21,36 @@ To stay inside JLCPCB's 100 × 100 mm ($2) board tier while making a 200 mm bar,
 * **Power Budget:** Capped in firmware (~25% RGB brightness, ~45% white PWM duty cycle) to draw ~300–380 mA, staying safely under a 500 mA USB 2.0 smartboard port limit.
 
 ## Images
-> *(Replace these paths with your actual screenshots in `/images`)*
-* **3D Assembly / Diffuser:** `![3D Assembly](images/cad-assembly.png)`
-* **Routed PCB (3D View):** `![PCB 3D View](images/pcb-3d.png)`
-* **Schematic:** `![Schematic](images/schematic.png)`
+
+
+* **Routed PCB**
+
+
+
+<img width="1142" height="629" alt="image" src="https://github.com/user-attachments/assets/e988ebb6-c019-4e80-adf3-8753a250d3c4" />
+
+
+
+* **(3D View):**
+
+
+<img width="948" height="565" alt="image" src="https://github.com/user-attachments/assets/687ac8e6-e280-4cf4-b780-0b219a9fde75" />
+<img width="994" height="622" alt="image" src="https://github.com/user-attachments/assets/376cc686-e4aa-40eb-8b9d-6231f6a0217c" />
+
+
+
+
+* **Schematic:**
+
+
+<img width="1122" height="832" alt="image" src="https://github.com/user-attachments/assets/e0b6111d-f2b4-4ea7-8148-b4b60566f4f7" />
+
+
 
 ## Bill of Materials (BOM)
 *Full CSV with links is also in [`bom.csv`](./bom.csv).*
 
-* **Custom Panelized PCB (Qty 5):** < 100 × 100 mm 2-layer FR-4 — [JLCPCB](https://jlcpcb.com) ($8.32)
-* **10 ft USB-A to USB-C Cable (Qty 1):** 5V/3A braided power + data cable — [Amazon](https://amazon.com) ($14.73)
-* **WS2812B-MINI-V6 (Qty 45):** 3535 addressable RGB LEDs (`C52941386`) — [LCSC](https://lcsc.com) ($4.85)
-* **ESP32-S3-WROOM-1-N8 (Qty 1):** Wi-Fi/BLE + native USB MCU module (`C2913198`) — [LCSC](https://lcsc.com) ($4.41)
-* **ICS-43434 (Qty 1):** Bottom-port I2S MEMS microphone (`C5656610`) — [LCSC](https://lcsc.com) ($4.29)
-* **YLED0603W & YLED0805W (Qty 100 / 50):** White background & power LEDs (`C19273150`, `C25170729`) — [LCSC](https://lcsc.com) ($1.72)
-* **AMS1117-3.3 & AO3400A (Qty 5 ea):** 3.3V LDO (`C6186`) & N-MOSFET (`C20917`) — [LCSC](https://lcsc.com) ($1.41)
-* **330 Ω 0805 Resistors (Qty 100):** Current limiters & data series (`C17630`) — [LCSC](https://lcsc.com) ($0.31)
-* **Reused Stash Parts:** `TYPE-C-31-M-12` (`C165948`), `TS665CJ` switches (`C393938`), `5.1kΩ`, `4.7kΩ`, `10kΩ`, `100nF`, `10µF` — [LCSC](https://lcsc.com) ($0.00 — owned from prior builds)
-* **LCSC Shipping & Fees:** Global Standard Direct Line — ($8.41)
-* **Total Project Cost:** **$48.45**
+
 
 ## Repository Structure
 * `hardware/` — KiCad project (`.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) and `gerbers.zip`
