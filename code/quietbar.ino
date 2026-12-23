@@ -2,35 +2,35 @@
 #include <driver/i2s.h>
 #include <FastLED.h>
 
-#define I2S_WS_PIN        4
-#define I2S_SCK_PIN       5
-#define I2S_SD_PIN        6
-#define I2S_PORT          I2S_NUM_0
+#define WS 4
+#define SCK 5
+#define SD 6
 
-#define RGB_DATA_PIN      48
-#define NUM_RGB_LEDS      41
-#define MAX_RGB_BRIGHT    64
+#define RGB_PIN 48
+#define LED_COUNT 41
+#define RGB_BRIGHT 64
 
-#define WHITE_PWM_PIN     8
-#define WHITE_PWM_FREQ    5000
-#define WHITE_PWM_RES     8
-#define MAX_WHITE_DUTY    115
+#define WHITE_PIN 8
+#define WHITE_MAX 115
 
-#define NOISE_FLOOR_RAW       800.0f
-#define QUIET_THRESHOLD_RAW   3500.0f
-#define LOUD_CEILING_RAW      18000.0f
-#define GOAL_QUIET_SECONDS    300.0f
-#define LOUD_PENALTY_RATE     0.35f
+#define NOISE_MIN 800
+#define QUIET_MAX 3500
+#define NOISE_MAX 18000
 
-CRGB leds[NUM_RGB_LEDS];
+#define GOAL 300
+#define PENALTY 0.35
 
-float smoothedVolume = 0.0f;
-float currentWhiteDuty = 0.0f;
-float progressSeconds = 0.0f;
-unsigned long lastUpdateMs = 0;
+CRGB leds[LED_COUNT];
 
-void setupI2S() {
-  const i2s_config_t i2s_config = {
+float volume = 0;
+float white = 0;
+float progress = 0;
+
+unsigned long lastTime = 0;
+unsigned long lastPrint = 0;
+
+void setupMic() {
+  i2s_config_t config = {
     .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX),
     .sample_rate = 16000,
     .bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT,
@@ -44,127 +44,162 @@ void setupI2S() {
     .fixed_mclk = 0
   };
 
-  const i2s_pin_config_t pin_config = {
-    .bck_io_num = I2S_SCK_PIN,
-    .ws_io_num = I2S_WS_PIN,
+  i2s_pin_config_t pins = {
+    .bck_io_num = SCK,
+    .ws_io_num = WS,
     .data_out_num = I2S_PIN_NO_CHANGE,
-    .data_in_num = I2S_SD_PIN
+    .data_in_num = SD
   };
 
-  i2s_driver_install(I2S_PORT, &i2s_config, 0, NULL);
-  i2s_set_pin(I2S_PORT, &pin_config);
-  i2s_zero_dma_buffer(I2S_PORT);
+  i2s_driver_install(I2S_NUM_0, &config, 0, NULL);
+  i2s_set_pin(I2S_NUM_0, &pins);
+  i2s_zero_dma_buffer(I2S_NUM_0);
 }
 
-float readMicRMS() {
-  int32_t samples[256];
-  size_t bytesRead = 0;
+float readMic() {
+  int32_t data[256];
+  size_t bytes = 0;
 
-  if (i2s_read(I2S_PORT, &samples, sizeof(samples), &bytesRead, 20 / portTICK_PERIOD_MS) != ESP_OK) {
-    return smoothedVolume;
+  i2s_read(I2S_NUM_0, data, sizeof(data), &bytes, 20 / portTICK_PERIOD_MS);
+
+  int count = bytes / 4;
+
+  if (count == 0) {
+    return volume;
   }
 
-  int sampleCount = bytesRead / sizeof(int32_t);
-  if (sampleCount == 0) return smoothedVolume;
+  double sum = 0;
 
-  double sumSquares = 0.0;
-  for (int i = 0; i < sampleCount; i++) {
-    int32_t sample24 = samples[i] >> 8;
-    sumSquares += (double)sample24 * (double)sample24;
+  for (int i = 0; i < count; i++) {
+    float sample = data[i] >> 8;
+    sum = sum + sample * sample;
   }
 
-  return sqrt(sumSquares / sampleCount);
+  float sound = sqrt(sum / count);
+
+  return sound;
 }
 
-void playCelebrationAnimation() {
-  ledcWrite(WHITE_PWM_PIN, 15);
+void celebrate() {
+  ledcWrite(WHITE_PIN, 15);
 
-  unsigned long startCeleb = millis();
-  uint8_t baseHue = 0;
-  while (millis() - startCeleb < 8000) {
-    fill_rainbow(leds, NUM_RGB_LEDS, baseHue, 7);
+  unsigned long start = millis();
+  int hue = 0;
+
+  while (millis() - start < 8000) {
+    fill_rainbow(leds, LED_COUNT, hue, 7);
     FastLED.show();
-    baseHue += 4;
+
+    hue = hue + 4;
+
     delay(15);
   }
 
-  for (int f = 0; f < 3; f++) {
-    fill_solid(leds, NUM_RGB_LEDS, CRGB::Green);
+  for (int i = 0; i < 3; i++) {
+    fill_solid(leds, LED_COUNT, CRGB::Green);
     FastLED.show();
+
     delay(300);
+
     FastLED.clear(true);
+
     delay(250);
   }
 }
 
-void renderProgressBar(float ratio) {
-  float exactLit = constrain(ratio, 0.0f, 1.0f) * NUM_RGB_LEDS;
-  int fullLeds = (int)exactLit;
-  float frac = exactLit - fullLeds;
+void showBar(float percent) {
+  float lit = percent * LED_COUNT;
 
-  uint8_t barHue = map((long)(ratio * 1000), 0, 1000, 145, 96);
+  int full = lit;
+  float part = lit - full;
 
-  for (int i = 0; i < NUM_RGB_LEDS; i++) {
-    if (i < fullLeds) {
-      leds[i] = CHSV(barHue, 240, 255);
-    } else if (i == fullLeds && frac > 0.02f) {
-      leds[i] = CHSV(barHue, 240, (uint8_t)(frac * 255));
-    } else {
+  int hue = map(percent * 1000, 0, 1000, 145, 96);
+
+  for (int i = 0; i < LED_COUNT; i++) {
+    if (i < full) {
+      leds[i] = CHSV(hue, 240, 255);
+    }
+    else if (i == full && part > 0.02) {
+      leds[i] = CHSV(hue, 240, part * 255);
+    }
+    else {
       leds[i] = CRGB::Black;
     }
   }
+
   FastLED.show();
 }
 
 void setup() {
   Serial.begin(115200);
 
-  ledcAttach(WHITE_PWM_PIN, WHITE_PWM_FREQ, WHITE_PWM_RES);
-  ledcWrite(WHITE_PWM_PIN, 0);
+  ledcAttach(WHITE_PIN, 5000, 8);
+  ledcWrite(WHITE_PIN, 0);
 
-  FastLED.addLeds<WS2812B, RGB_DATA_PIN, GRB>(leds, NUM_RGB_LEDS);
-  FastLED.setBrightness(MAX_RGB_BRIGHT);
+  FastLED.addLeds<WS2812B, RGB_PIN, GRB>(leds, LED_COUNT);
+
+  FastLED.setBrightness(RGB_BRIGHT);
   FastLED.setMaxPowerInVoltsAndMilliamps(5, 380);
   FastLED.clear(true);
 
-  setupI2S();
-  lastUpdateMs = millis();
-  Serial.println("QuietBar initialized.");
+  setupMic();
+
+  lastTime = millis();
+
+  Serial.println("Quiet bar Ready");
 }
 
 void loop() {
   unsigned long now = millis();
-  float dt = (now - lastUpdateMs) / 1000.0f;
-  lastUpdateMs = now;
 
-  float rawRMS = readMicRMS();
-  smoothedVolume = (0.80f * smoothedVolume) + (0.20f * rawRMS);
+  float dt = (now - lastTime) / 1000.0;
+  lastTime = now;
 
-  float noiseNorm = (smoothedVolume - NOISE_FLOOR_RAW) / (LOUD_CEILING_RAW - NOISE_FLOOR_RAW);
-  noiseNorm = constrain(noiseNorm, 0.0f, 1.0f);
-  float targetWhiteDuty = noiseNorm * MAX_WHITE_DUTY;
-  currentWhiteDuty = (0.85f * currentWhiteDuty) + (0.15f * targetWhiteDuty);
-  ledcWrite(WHITE_PWM_PIN, (uint8_t)currentWhiteDuty);
+  float sound = readMic();
 
-  if (smoothedVolume <= QUIET_THRESHOLD_RAW) {
-    progressSeconds += dt;
-  } else {
-    progressSeconds -= dt * LOUD_PENALTY_RATE;
+  volume = volume * 0.8 + sound * 0.2;
+
+  float level = (volume - NOISE_MIN) / (NOISE_MAX - NOISE_MIN);
+
+  level = constrain(level, 0, 1);
+
+  float target = level * WHITE_MAX;
+
+  white = white * 0.85 + target * 0.15;
+
+  ledcWrite(WHITE_PIN, white);
+
+  if (volume <= QUIET_MAX) {
+    progress = progress + dt;
   }
-  progressSeconds = constrain(progressSeconds, 0.0f, GOAL_QUIET_SECONDS);
-
-  float progressRatio = progressSeconds / GOAL_QUIET_SECONDS;
-  if (progressRatio >= 1.0f) {
-    playCelebrationAnimation();
-    progressSeconds = 0.0f;
-  } else {
-    renderProgressBar(progressRatio);
+  else {
+    progress = progress - dt * PENALTY;
   }
 
-  static unsigned long lastPrint = 0;
+  progress = constrain(progress, 0, GOAL);
+
+  float percent = progress / GOAL;
+
+  if (percent >= 1) {
+    celebrate();
+    progress = 0;
+  }
+  else {
+    showBar(percent);
+  }
+
   if (now - lastPrint > 250) {
     lastPrint = now;
-    Serial.printf("RMS: %.0f | WhitePWM: %d/%d | Progress: %.1f%%\n",
-                  smoothedVolume, (int)currentWhiteDuty, MAX_WHITE_DUTY, progressRatio * 100.0f);
+
+    Serial.print("Sound: ");
+    Serial.print(volume);
+
+    Serial.print(" | White: ");
+    Serial.print(white);
+
+    Serial.print(" | Progress: ");
+    Serial.print(percent * 100);
+
+    Serial.println("%");
   }
 }
