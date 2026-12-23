@@ -3,7 +3,7 @@ title: "Sound Meter for a quiet classroom"
 github: "https://github.com/jfunky1111/Sound-Meter-for-a-quiet-classroom"
 description: "My mother is a teacher, so I decided to build this for her. It is a panel of lights, and the longer the class stays quiet, the farther an RGB light bar gets across, and if they make it all the way, they get a prize. Uses some kind of plain white light and multiple RGBs for the progress bar. Powered through USB A-C from a smartboard."
 created_at: "2026-12-18"
-total_time: "10h"
+total_time: "11h 30m"
 ---
 
 # December 19, 2026: Did schematic
@@ -56,3 +56,11 @@ It only took one change to verify. I'm getting really good at this
 ![](https://fabricate.hackclub-assets.com/fc7c5790484e50f9a334ce67b2e3926e459e4c08d406f0c43a2548ce735392f0/image-png/image.png)
 
 **Total time spent: 2h**
+
+# December 23, 2026: Rewrote code in Arduino IDE, this time no debug help
+<!-- fabricate:entry 7511 -->
+
+Last time, my code was throwing errors, and I used the VS Code assistant to help, but during this time I rewrote it in Arduino IDE so I wouldn't be tempted.
+![](https://fabricate.hackclub-assets.com/7337cd038b3541bb2ebc91886803374336c5ff0a741d17f99308d7477b93bbd4/image-png/image.png)
+
+**Total time spent: 1h 30m**
