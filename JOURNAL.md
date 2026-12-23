@@ -3,7 +3,7 @@ title: "Sound Meter for a quiet classroom"
 github: "https://github.com/jfunky1111/Sound-Meter-for-a-quiet-classroom"
 description: "My mother is a teacher, so I decided to build this for her. It is a panel of lights, and the longer the class stays quiet, the farther an RGB light bar gets across, and if they make it all the way, they get a prize. Uses some kind of plain white light and multiple RGBs for the progress bar. Powered through USB A-C from a smartboard."
 created_at: "2026-12-18"
-total_time: "11h 30m"
+total_time: "12h"
 ---
 
 # December 19, 2026: Did schematic
@@ -64,3 +64,13 @@ Last time, my code was throwing errors, and I used the VS Code assistant to help
 ![](https://fabricate.hackclub-assets.com/7337cd038b3541bb2ebc91886803374336c5ff0a741d17f99308d7477b93bbd4/image-png/image.png)
 
 **Total time spent: 1h 30m**
+
+# December 23, 2026 (entry 2): Fixed DRC and ERC errors
+<!-- fabricate:entry 7519 -->
+
+I fixed all of the schematic ERC errors, except for the Input power pin not being driven by the output power pin, and I think that it is only because it is powered from the USB-C port, so it doesn't recognize it as power. Then, I fixed the PCB ones and got all of them away except for errors about the jumpers between the 2 boards overlapping slightly, but it shouldn't matter as there is no drill overlapping.
+
+![](https://fabricate.hackclub-assets.com/c971ae4052656abceddf0d13f5dde4684992661264429c11143be5ed31a51062/image-png/Screenshot%202026-12-23%20084324.png)
+![](https://fabricate.hackclub-assets.com/a2a2b19067c5ff17809009829380c6fe0dad0e948c326d30bd5810ba6729b877/image-png/Screenshot%202026-12-23%20084313.png)
+
+**Total time spent: 30m**
